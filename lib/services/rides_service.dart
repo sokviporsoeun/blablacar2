@@ -1,17 +1,18 @@
+import 'package:flutter/material.dart';
+
 import '../dummy_data/dummy_data.dart';
 import '../model/ride/locations.dart';
 import '../model/ride/ride.dart';
-import '../model/ride_pref/ride_pref.dart';
 
 class RidesService {
-  static List<Ride> allRides = fakeRides; //TO DO
+  static List<Ride> availableRides = fakeRides; // TODO for now fake data
 
-  /// Filter rides by departure location
-  static List<Ride> filterByDeparture(String departure) {
-    return allRides.where((ride) => ride.departure == departure).toList();
+  //
+  //  filter the rides starting from given departure location
+  //
+  static List<Ride> _filterByDeparture(List<Ride> rides, Location departure) {
+    return rides.where((ride) => ride.departureLocation == departure).toList();
   }
-
-
 
   //
   //  filter the rides starting for the given requested seat number
@@ -20,16 +21,23 @@ class RidesService {
     List<Ride> rides,
     int requestedSeat,
   ) {
-    return [
-      allRides.where((rides) => ride.seatRequested == _filterBySeatRequested(rides, requestedSeat))
-    ];
+    return rides.where((ride) => ride.availableSeats >= requestedSeat).toList();
   }
 
   //
   //  filter the rides   with several optional criteria (flexible filter options)
   //
   static List<Ride> filterBy({Location? departure, int? seatRequested}) {
-    return [];
-  }
+    return availableRides.where((ride) {
+      if (departure != null && departure != ride.departureLocation) {
+        return false;
+      }
 
+      if (seatRequested != null && seatRequested > ride.availableSeats) {
+        return false; // i wil not keep this ride since it has less seats than requested
+      }
+
+      return true;
+    }).toList();
+  }
 }

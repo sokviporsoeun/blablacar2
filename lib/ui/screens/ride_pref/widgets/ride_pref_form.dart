@@ -103,6 +103,21 @@ class _RidePrefFormState extends State<RidePrefForm> {
   // ----------------------------------
   // Build the widgets
   // ----------------------------------
+  Widget buildSearchButton() {
+    return TextButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: BlaColors.primary,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+      onPressed: () => chooseLocation(isDeparture: false),
+      child: const Text('Search'),
+    );
+  }
+
 Widget _buildField({required IconData icon, required String text, required VoidCallback onPressed}) {
   return TextButton(
     onPressed: onPressed,
@@ -147,11 +162,26 @@ Widget _buildField({required IconData icon, required String text, required VoidC
               _buildField(
                 icon: Icons.person, text: "$requestedSeats", 
                 onPressed: () => setState(() {
-                  
-                })),
-              
-            ]),
+
+                }
+              )
+            ),
+            buildSearchButton(),
+          ]
+        ),
       ),
+      Positioned(
+          right: 10,
+          top: 15,
+          child: InkWell(
+            onTap: swapLocations,
+            child: Icon(
+              Icons.swap_vert,
+              color: BlaColors.primary,
+              size: 22,
+            ),
+          ),
+        ),
       ]
     );
   }

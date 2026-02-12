@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 import 'ui/screens/ride_pref/ride_pref_screen.dart';
 import 'ui/theme/theme.dart';
+import 'package:device_preview/device_preview.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+void main() => runApp(
+    DevicePreview(
+      enabled: true,
+      tools:[
+        ...DevicePreview.defaultTools
+      ],
+      builder: (context)=>MyApp()
+    )
+  );
+
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
