@@ -1,3 +1,6 @@
+import 'package:blabla/ui/screens/ride_pref/widgets/ride_location_picker.dart';
+import 'package:blabla/ui/theme/theme.dart';
+import 'package:blabla/ui/widgets/display/bla_divider.dart';
 import 'package:flutter/material.dart';
  
 import '../../../../model/ride/locations.dart';
@@ -38,6 +41,53 @@ class _RidePrefFormState extends State<RidePrefForm> {
   void initState() {
     super.initState();
     // TODO 
+    departure = widget.initRidePref?.departure;
+    departureDate = widget.initRidePref?.departureDate ?? DateTime.now();
+    arrival = widget.initRidePref?.arrival;
+    requestedSeats = widget.initRidePref?.requestedSeats ?? 1;
+  }
+
+  void chooseDate() async {
+    final picked = await showDatePicker(
+    context: context,
+    firstDate: DateTime.now(),
+    lastDate: DateTime.now().add(Duration(days: 365),));
+
+    if (picked != null) {
+      setState(() {
+        departureDate = picked;
+      });
+    }
+  }
+
+  void chooseLocation({required bool isDeparture}) async {
+    final result = await Navigator.push<Location>(
+      context,
+      MaterialPageRoute(builder: (_)=> RideLocationPicker(
+        title: isDeparture ? "Leaving from" : "Going to",
+      )
+      ),
+    );
+
+    if (result != null) {
+      setState(() {
+        if (isDeparture) {
+          departure = result;
+        } else {
+          arrival = result;
+        }
+      });
+    }
+  }
+
+  void swapLocations() {
+    if (departure == null || arrival == null) return;
+
+    setState(() {
+      final temp = departure;
+      departure = arrival;
+      arrival = temp;
+    });
   }
 
   // ----------------------------------
@@ -53,13 +103,56 @@ class _RidePrefFormState extends State<RidePrefForm> {
   // ----------------------------------
   // Build the widgets
   // ----------------------------------
+Widget _buildField({required IconData icon, required String text, required VoidCallback onPressed}) {
+  return TextButton(
+    onPressed: onPressed,
+    child: Row(
+      children: [
+        Icon(icon, color: BlaColors.neutralLighter),
+        SizedBox(width: BlaSpacings.m),
+        Text(text, style: BlaTextStyles.body.copyWith(color: BlaColors.neutralLighter),),
+      ],
+    ),
+  );
+}
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [ 
- 
-        ]);
+    return Stack(
+      children: [
+      Padding(
+        padding: const EdgeInsets.all(BlaSpacings.s),
+        child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [ 
+              _buildField(
+                icon: Icons.circle_outlined, text: "Leaving from",
+                onPressed: () => chooseLocation(isDeparture: true)),
+                SizedBox(height: 16,),
+                const BlaDivider(),
+                SizedBox(height: 16,),
+              _buildField(
+                icon: Icons.circle_outlined, text: "Going to",
+                onPressed: () => chooseLocation(isDeparture: false)),
+                SizedBox(height: 16,),
+                const BlaDivider(),
+                SizedBox(height: 16,),
+              _buildField(
+                icon: Icons.calendar_today, text: "Today",
+                onPressed: chooseDate),
+                SizedBox(height: 16,),
+                const BlaDivider(),
+                SizedBox(height: 16,),
+              _buildField(
+                icon: Icons.person, text: "$requestedSeats", 
+                onPressed: () => setState(() {
+                  
+                })),
+              
+            ]),
+      ),
+      ]
+    );
   }
 }
