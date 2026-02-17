@@ -1,10 +1,13 @@
+import 'package:blabla/services/ride_prefs_service.dart';
 import 'package:blabla/ui/screens/ride_pref/widgets/ride_location_picker.dart';
 import 'package:blabla/ui/theme/theme.dart';
+import 'package:blabla/ui/widgets/actions/bla_button.dart';
 import 'package:blabla/ui/widgets/display/bla_divider.dart';
 import 'package:flutter/material.dart';
  
 import '../../../../model/ride/locations.dart';
 import '../../../../model/ride_pref/ride_pref.dart';
+import '../../../../utils/date_time_util.dart';
  
 ///
 /// A Ride Preference From is a view to select:
@@ -46,6 +49,11 @@ class _RidePrefFormState extends State<RidePrefForm> {
     arrival = widget.initRidePref?.arrival;
     requestedSeats = widget.initRidePref?.requestedSeats ?? 1;
   }
+
+  String get departureLabel => departure?.name ?? "Leaving from";
+  String get arrivalLabel => arrival?.name ?? "Going to";
+  String get dateLabel => DateTimeUtils.formatDateTime(departureDate);
+  String get seatsLabel => "$requestedSeats passenger${requestedSeats>1? "s" : ""}";
 
   void chooseDate() async {
     final picked = await showDatePicker(
@@ -90,6 +98,18 @@ class _RidePrefFormState extends State<RidePrefForm> {
     });
   }
 
+  void onSearch(){
+    final ridePref = RidePref(
+      departure: departure!, 
+      arrival: arrival!, 
+      departureDate: departureDate, 
+      requestedSeats: requestedSeats);
+
+      // Save as current ride pref
+      RidePrefService.currentRidePref = ridePref;
+
+  }
+
   // ----------------------------------
   // Handle events
   // ----------------------------------
@@ -103,22 +123,10 @@ class _RidePrefFormState extends State<RidePrefForm> {
   // ----------------------------------
   // Build the widgets
   // ----------------------------------
-  Widget buildSearchButton() {
-    return TextButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: BlaColors.primary,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-      ),
-      onPressed: () => chooseLocation(isDeparture: false),
-      child: const Text('Search'),
-    );
-  }
 
-Widget _buildField({required IconData icon, required String text, required VoidCallback onPressed}) {
+
+Widget _buildField({
+  required IconData icon, required String text, required VoidCallback onPressed}) {
   return TextButton(
     onPressed: onPressed,
     child: Row(
@@ -141,47 +149,59 @@ Widget _buildField({required IconData icon, required String text, required VoidC
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [ 
-              _buildField(
-                icon: Icons.circle_outlined, text: "Leaving from",
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildField(
+                icon: Icons.circle_outlined, 
+                text: departureLabel,
                 onPressed: () => chooseLocation(isDeparture: true)),
+                if (departure != null && arrival != null)
+                IconButton(onPressed: swapLocations, icon: Icon(Icons.swap_vert, color: BlaColors.primary)),
+                ],
+              ),
                 SizedBox(height: 16,),
                 const BlaDivider(),
                 SizedBox(height: 16,),
               _buildField(
-                icon: Icons.circle_outlined, text: "Going to",
+                icon: Icons.circle_outlined, 
+                text: arrivalLabel,
                 onPressed: () => chooseLocation(isDeparture: false)),
                 SizedBox(height: 16,),
                 const BlaDivider(),
                 SizedBox(height: 16,),
               _buildField(
-                icon: Icons.calendar_today, text: "Today",
+                icon: Icons.calendar_today, 
+                text: dateLabel,
                 onPressed: chooseDate),
                 SizedBox(height: 16,),
                 const BlaDivider(),
                 SizedBox(height: 16,),
               _buildField(
-                icon: Icons.person, text: "$requestedSeats", 
+                icon: Icons.person, 
+                text: seatsLabel, 
                 onPressed: () => setState(() {
-
+                  requestedSeats = requestedSeats < 4 ? requestedSeats + 1 : 1;
                 }
               )
             ),
-            buildSearchButton(),
+            SizedBox(height: BlaSpacings.m),
+            
           ]
         ),
       ),
-      Positioned(
-          right: 10,
-          top: 15,
-          child: InkWell(
-            onTap: swapLocations,
-            child: Icon(
-              Icons.swap_vert,
-              color: BlaColors.primary,
-              size: 22,
-            ),
-          ),
-        ),
+      // Positioned(
+      //     right: 10,
+      //     top: 15,
+      //     child: InkWell(
+      //       onTap: swapLocations,
+      //       child: Icon(
+      //         Icons.swap_vert,
+      //         color: BlaColors.primary,
+      //         size: 32,
+      //       ),
+      //     ),
+      //   ),
       ]
     );
   }
