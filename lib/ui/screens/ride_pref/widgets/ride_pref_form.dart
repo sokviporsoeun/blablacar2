@@ -1,5 +1,6 @@
 import 'package:blabla/services/ride_prefs_service.dart';
 import 'package:blabla/ui/screens/ride_pref/widgets/ride_location_picker.dart';
+import 'package:blabla/ui/screens/seat_selection/seat_selection_screen.dart';
 import 'package:blabla/ui/theme/theme.dart';
 import 'package:blabla/ui/widgets/actions/bla_button.dart';
 import 'package:blabla/ui/widgets/display/bla_divider.dart';
@@ -123,7 +124,9 @@ class _RidePrefFormState extends State<RidePrefForm> {
   // ----------------------------------
   // Build the widgets
   // ----------------------------------
-
+Widget _buildSearchButton(){
+  return BlaButton(onPress: onSearch, label: 'Search', isPrimary: true);
+}
 
 Widget _buildField({
   required IconData icon, required String text, required VoidCallback onPressed}) {
@@ -178,15 +181,23 @@ Widget _buildField({
                 const BlaDivider(),
                 SizedBox(height: 16,),
               _buildField(
-                icon: Icons.person, 
-                text: seatsLabel, 
-                onPressed: () => setState(() {
-                  requestedSeats = requestedSeats < 4 ? requestedSeats + 1 : 1;
-                }
-              )
-            ),
+                icon: Icons.person,
+                text: seatsLabel,
+                onPressed: () async{
+                  final result = await Navigator.push<int>(
+                    context,
+                    MaterialPageRoute(builder: (_) => SeatSelectionScreen(currentSeat: requestedSeats))
+                  );
+                  if (result != null){
+                    setState(() {
+                      requestedSeats = result;
+                    });
+                  }
+                },
+
+              ),
             SizedBox(height: BlaSpacings.m),
-            
+            _buildSearchButton(),
           ]
         ),
       ),
